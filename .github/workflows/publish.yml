@@ -1,0 +1,33 @@
+name: Publish repo
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build index
+        run: |
+          mkdir site
+          cp -R debs site/
+          cd site
+          dpkg-scanpackages -m debs /dev/null > Packages
+          gzip -9kf Packages
+          bzip2 -9kf Packages
+          printf '%s\n' "Origin: Caid's Repo" "Label: Caid's Repo" "Suite: stable" "Codename: ios" "Architectures: iphoneos-arm64" "Components: main" "Description: My tweaks" > Release
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

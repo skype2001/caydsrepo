@@ -23,7 +23,14 @@ jobs:
           dpkg-scanpackages -m debs /dev/null > Packages
           gzip -9kf Packages
           bzip2 -9kf Packages
-          printf '%s\n' "Origin: Caid's Repo" "Label: Caid's Repo" "Suite: stable" "Codename: ios" "Architectures: iphoneos-arm64" "Components: main" "Description: My tweaks" > Release
+          R=APT::FTPArchive::Release
+          apt-ftparchive \
+            -o "$R::Origin=Cayd's Repo" -o "$R::Label=Cayd's Repo" \
+            -o "$R::Suite=stable" -o "$R::Codename=ios" \
+            -o "$R::Architectures=iphoneos-arm64" -o "$R::Components=main" \
+            -o "$R::Description=My tweaks" \
+            release . > ../Release
+          mv ../Release Release
 
       - uses: actions/upload-pages-artifact@v3
         with:
